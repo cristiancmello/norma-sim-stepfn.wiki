@@ -10,6 +10,74 @@ Busquei algumas inspirações de como eu poderia tornar o design das instruçõe
 
 Vale a nota de que a simulação implementada produziu um computador limitado em memória que por sua vez é também uma Máquina Virtual primitiva, feita de funções lambda em NodeJS com transições de estado definidos pelo Amazon States Language.
 
+## Register Machine
+
+Em Teoria da Computação, existe uma série de formalismos que definem máquinas que possuem poder
+computacional equivalentes de tal forma ser possível simular a Máquina Universal de Turing, que é
+nossa base atual do significado de se "fazer computação" independente da maneira na qual essas máquinas
+computacionais são implementadas.
+
+Existem diversos modelos que definem essas máquinas teóricas. Uma das mais simples é a Counter Machine.
+
+### Counter Machine
+
+Diversos cientistas da computação teorizaram um conjunto de características simples que um Counter Machine
+poderia ser capaz de executar. Um dos cientistas proeminentes foi Marvin Minsky, co-fundador do departamento
+de Inteligência Artificial do Massachusetts Institute of Technology (MIT). 
+
+Em 1961, Marvin Minsky descreveu que um Counter Machine poderia ser constituído por 2 instruções:
+
+```
+INC(r, z)
+JZDEC(r, z_true, z_false)
+```
+
+Onde `r` é chamado de registrador, que pode armazenar um número inteiro não-negativo, `z` é a posição
+da Instrução. O programa é definido por `I`, sendo uma lista de instruções que pode receber apelidos chamados de **labels**. Acrescenta-se uma instrução `HALT` indicando parada da execução.
+
+Outros modelos de Counter Machine estabelecem uma entidade chamada Instruction Counter ou IC,
+que é um registro que armazena um número inteiro não-negativo indicando a posição de leitura
+de uma entidade abstrata capaz de executar cada elemento de I.
+
+#### Exemplo de Programa para Minsky Machine
+
+Seja I a lista de instruções com I = I0, I1, I2 e R o conjunto de registradores com R = {r0, r1}.
+Inicialmente, podemos deixar os registradores com os valores de entrada r0 = 0 e r1 = 2.
+
+Abaixo, cada elemento de I é definido como:
+
+```
+I0: INC(r0, I1)
+I1: INC(r0, I2)
+I2: JZDEC(r1, I3, I0)
+I3: HALT
+```
+
+Suponhando-se uma entidade abstrata capaz de executar a lista I, procederemos
+
+```
+faça IC <- I0 equivalente IC <- 0
+execute I0: INC(r0, I1), logo r0 = 0 + 1 = 1; faça IC <- I1 equivale IC <- 1
+execute I1: INC(r0, I2), logo r0 = 1 + 1 = 2; faça IC <- I2 equivale IC <- 2
+execute I2: JZDEC(r1, I3, I0) equivale if r1 is 0 then faça IC <- I3 else faça IC <- I0
+                              equivale if 2 is 0 then faça IC <- 3 else faça IC <- 0;
+                              faça IC <- 0 e r1 = r1 - 1 = 2 - 1 = 1. Logo r1 = 1.
+
+execute I0: INC(r0, I1), logo r0 = 2 + 1 = 3; faça IC <- I1 equivale IC <- 1
+execute I1: INC(r0, I2), logo r0 = 3 + 1 = 4; faça IC <- I2 equivale IC <- 2
+execute I2: JZDEC(r1, I3, I0) equivale if r1 is 0 then faça IC <- I3 else faça IC <- I0
+                              equivale if 1 is 0 then faça IC <- 3 else faça IC <- 0;
+                              faça IC <- 0 e r1 = r1 - 1 = 1 - 1 = 0. Logo r1 = 0.
+
+execute I0: INC(r0, I1), logo r0 = 4 + 1 = 5; faça IC <- I1 equivale IC <- 1
+execute I1: INC(r0, I2), logo r0 = 5 + 1 = 6; faça IC <- I2 equivale IC <- 2
+execute I2: JZDEC(r1, I3, I0) equivale if r1 is 0 then faça IC <- I3 else faça IC <- I0
+                              equivale if 0 is 0 then faça IC <- 3 else faça IC <- 0;
+                              faça IC <- 3.
+
+execute I3: HALT. Portanto, fim do programa.
+```
+
 ## Minsky's Counter Machine
 
 ...defina um computador de contagem de Minsky que usa {inc, dec, beqz(r, z_true, z_false)}
