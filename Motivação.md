@@ -17,9 +17,9 @@ computacional equivalentes de tal forma ser possível simular a Máquina Univers
 nossa base atual do significado de se "fazer computação" independente da maneira na qual essas máquinas
 computacionais são implementadas.
 
-Existem diversos modelos que definem essas máquinas teóricas. Uma das mais simples é a Counter Machine.
+Existem diversos modelos que definem essas máquinas teóricas. Uma das mais simples é a Minsky's Counter Machine.
 
-### Counter Machine
+### Minsky's Counter Machine
 
 Diversos cientistas da computação teorizaram um conjunto de características simples que um Counter Machine
 poderia ser capaz de executar. Um dos cientistas proeminentes foi Marvin Minsky, co-fundador do departamento
@@ -33,18 +33,18 @@ JZDEC(r, z_true, z_false)
 ```
 
 Onde `r` é chamado de registrador, que pode armazenar um número inteiro não-negativo, `z` é a posição
-da Instrução. O programa é definido por `I`, sendo uma lista de instruções que pode receber apelidos chamados de **labels**. Acrescenta-se uma instrução `HALT` indicando parada da execução.
+da Instrução na lista `I`. O programa é definido por `I`, sendo uma lista de instruções que pode receber apelidos chamados de **labels**. Acrescenta-se uma instrução `HALT` indicando parada da execução.
 
-Outros modelos de Counter Machine estabelecem uma entidade chamada Instruction Counter ou IC,
+Outros modelos de Counter Machine estabelecem uma entidade chamada **Instruction Counter** ou **IC**,
 que é um registro que armazena um número inteiro não-negativo indicando a posição de leitura
-de uma entidade abstrata capaz de executar cada elemento de I.
+de uma entidade abstrata capaz de executar cada elemento de `I`.
 
 #### Exemplo de Programa para Minsky Machine
 
-Seja I a lista de instruções com I = I0, I1, I2 e R o conjunto de registradores com R = {r0, r1}.
-Inicialmente, podemos deixar os registradores com os valores de entrada r0 = 0 e r1 = 2.
+Seja `I` a lista de instruções com `I = I0, I1, I2` e R o conjunto de registradores com `R = {r0, r1}`.
+Inicialmente, podemos deixar os registradores com os valores de entrada `r0 = 0` e `r1 = 2`.
 
-Abaixo, cada elemento de I é definido como:
+Abaixo, cada elemento de `I` é definido como:
 
 ```
 I0: INC(r0, I1)
@@ -53,7 +53,7 @@ I2: JZDEC(r1, I3, I0)
 I3: HALT
 ```
 
-Suponhando-se uma entidade abstrata capaz de executar a lista I, procederemos
+Suponhando-se uma entidade abstrata capaz de executar a lista `I`. Ela irá proceder:
 
 ```
 faça IC <- I0 equivalente IC <- 0
@@ -78,10 +78,30 @@ execute I2: JZDEC(r1, I3, I0) equivale if r1 is 0 then faça IC <- I3 else faça
 execute I3: HALT. Portanto, fim do programa.
 ```
 
-## Minsky's Counter Machine
+Os registradores depois da computação agora são `r0 = 6` e `r1 = 0`.
 
-...defina um computador de contagem de Minsky que usa {inc, dec, beqz(r, z_true, z_false)}
+A computação do programa realizou uma operação aritmética em particular. Como temos 2 instruções de incrementos a `r0` independente do valor de `r1`, qualquer instrução sempre irá somar a constante 2 de forma a produzir uma função
 
+```
+r0 = 2r1 + 2
+```
+
+Nomeando a constante chamando de `c` teremos
+
+```
+r0 = c * r1 + c
+equivale r0 = c(r1 + 1)
+```
+
+Essa função `f` pode ser definida como
+
+```
+f = c(r1 + 1) - r0
+f(r1, r0, c) = c(r1 + 1) - r0
+```
+
+f(2, 0, 2) = 2(0 + 1) - 2 = 2 - 2 = 0
+f(2, 0, 1) = 1(0 + 1) - 2 = 1 - 2 = -1
 
 ## O Design e Inspiração Arquitetural
 
