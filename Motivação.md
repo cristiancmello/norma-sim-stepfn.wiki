@@ -78,30 +78,83 @@ execute I2: JZDEC(r1, I3, I0) equivale if r1 is 0 then faça IC <- I3 else faça
 execute I3: HALT. Portanto, fim do programa.
 ```
 
-Os registradores depois da computação agora são `r0 = 6` e `r1 = 0`.
-
-A computação do programa realizou uma operação aritmética em particular. Como temos 2 instruções de incrementos a `r0` independente do valor de `r1`, qualquer instrução sempre irá somar a constante 2 de forma a produzir uma função
-
-```
-r0 = 2r1 + 2
-```
-
-Nomeando a constante chamando de `c` teremos
+Os registradores depois da computação agora possuem os valores `r0 = 6` e `r1 = 0`. O programa acabou também por executar
+uma função `f`. Podemos escrever a função `f` recebendo como parâmetro `r1` e depois `r0` recebendo o valor retornado da execução da função `f`.
 
 ```
-r0 = c * r1 + c
-equivale r0 = c(r1 + 1)
+f(r1) = 2 * r1 + 2
+r0 = f(r1)
 ```
 
-Essa função `f` pode ser definida como
+Podemos até supor outros valores para `r1` de modo a prever o que o programa irá resultar.
+
+* Para `f(0)` teremos `f(0) = 2 * 0 + 2 = 2`. Logo, `r0 = 2`
+* Para `f(1)` teremos `f(1) = 2 * 1 + 2 = 4`. Logo, `r0 = 4`
+* Para `f(2)` teremos `f(2) = 2 * 2 + 2 = 6`. Logo, `r0 = 6`
+
+### Projeto de um Minsky-like Machine
+
+Assim como outros formalismos de Counter Machine, podemos decompor algumas instruções de maneira a
+simplificar a implementação ou demonstração de execução.
+
+A instrução `JZDEC(r, z_true, z_false)` realiza um **jump zero**, isto é, faz **IC** receber o valor de `z_true`
+caso `r` seja `0`. Caso `r` seja diferente de `0`, faz **IC** receber o valor de `z_false` _e_ `r` é decrementado, ou seja, `r = r - 1`. Portanto, podemos desmembrar sem descaracterização de definição `JZDEC` em 2 instruções:
 
 ```
-f = c(r1 + 1) - r0
-f(r1, r0, c) = c(r1 + 1) - r0
+JZDEC(r, z_true, z_false) ::=
+    I(z): BEQZ(r, z_true, I(z+1)) com z_true diferente de z+1
+    I(z+1): DEC(r, z_false)
 ```
 
-f(2, 0, 2) = 2(0 + 1) - 2 = 2 - 2 = 0
-f(2, 0, 1) = 1(0 + 1) - 2 = 1 - 2 = -1
+Eu trouxe a definição de `JZDEC` em outros termos que precisam seguir uma condição exata para ser capaz de substituir sem prejuízo das operações definidas por Minsky. No entanto, isso não quer dizer que `BEQZ` e `DEC` não possam ser usadas para outros propósitos, pois assim como elas em determinadas condições são capazes de simular `JZDEC`, também são capazes
+de executar novas funções.
+
+Agora podemos dizer que existe uma nova Counter Machine definida por
+
+```
+INC(r, z)
+DEC(r, z)
+BEQZ(r, z_true, z_false)
+```
+
+#### Eliminação de jumps para `INC` e `DEC`
+
+A razão que torna necessário a explicitação dos valores de **IC** das instruções `INC` e `DEC` é por puro formalismo, porque a entidade abstrata que executa os jumps precisa saber o valor que **IC** precisará assumir seguindo `IC <- z`.
+
+Imaginemos que essa entidade abstrata seja capaz de fazer essa atribuição de **IC** para cada elemento de `I`. Chamo essa entidade abstrata de **Control Unit**, responsável por obter a instrução `I(IC)` e, ao término da execução, obter a próxima instrução `I(IC + 1)`.
+
+#### Eliminação da instrução `HALT`
+
+A instrução `HALT` existe para indicar para a entidade abstrata que executa o programa para parar de executar. Com a criação de uma **Unit Control** ou **UC**, quando **UC** alcançar uma posição em `I(IC)` sem instrução correspondente,  
+podemos implicitamente provocar um `HALT`. Logo,
+
+```
+HALT ::= I(IC) ∉ I
+```
+
+#### λnorma Counter Machine
+
+O projeto de um Minsky-like Machine eu chamei de simplesmente de **λnorma**. 
+
+* Possui as instruções
+
+```
+INC(r)
+DEC(r)
+BEQZ(r, z_true, z_false)
+```
+
+* Seja `I` o **programa** e uma função `I(PC)` com `PC ∈ Z`.
+
+* Há uma **Unit Control** ou **UC** que descreve
+
+```
+UC executa PC = 0
+Executar I(0)
+```
+
+
+
 
 ## O Design e Inspiração Arquitetural
 
