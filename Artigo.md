@@ -170,3 +170,6 @@ PC <- PC + 1
 HALT ::= I(PC) ∉ I
 ```
 
+* A memória de registradores é constituída por uma lista de números inteiros `R = {r0,r1,...,rn}`.
+
+
