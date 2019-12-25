@@ -151,12 +151,22 @@ BEQZ(r, z_true, z_false)
 ```
 UC executa PC = 0
 Executar I(0)
+PC <- PC + 1
+
+UC executa PC = 1
+Executar I(1)
+PC <- PC + 1
+
+...
+
+UC executa PC = N
+Executar I(PC)
+PC <- PC + 1
 ```
 
+* Há um state chamado `HALT` que é especificado como
 
-
-
-## O Design e Inspiração Arquitetural
-
-....inspiração no modelo de Von Neumann e na construção de Unidade de Controle
+```
+HALT ::= I(PC) ∉ I
+```
 
